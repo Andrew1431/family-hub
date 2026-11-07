@@ -8,6 +8,7 @@ import { ChatModal } from "./components/ChatModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { HubSettings } from "./components/HubSettings";
 import { OverlayHost } from "./components/OverlayHost";
+import { ThemeCycler } from "./components/ThemeCycler";
 import { HotkeyProvider, IconButton, IconGear, type BackdropSampler } from "@hub/components";
 import { useTheme } from "./lib/useTheme";
 
@@ -154,6 +155,12 @@ export default function App() {
             }}
           />
         )}
+        {/* `,` / `.` cycle themes — idle top level only (reads card focus). */}
+        <ThemeCycler
+          config={config}
+          onChange={setConfig}
+          disabled={settingsOpen || chatOpen || overlayActive}
+        />
       </HotkeyProvider>
       {showAssistant && showOrb && (
         <footer className="flex justify-center">

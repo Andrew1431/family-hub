@@ -14,15 +14,20 @@ function minutesOf(hhmm: string | undefined, fallback: number): number {
   return Number(m[1]) * 60 + Number(m[2]);
 }
 
-export function resolveTheme(config: HubConfig, now = new Date()): string {
-  if (config.themeMode !== "auto") return config.theme || "hearth";
+/** The config key that decides the theme right now. */
+export function themeSlot(config: HubConfig, now = new Date()): "theme" | "themeDay" | "themeNight" {
+  if (config.themeMode !== "auto") return "theme";
   const day = minutesOf(config.dayStart, 7 * 60);
   const night = minutesOf(config.nightStart, 21 * 60);
   const cur = now.getHours() * 60 + now.getMinutes();
   // Day window may wrap midnight (e.g. day 07:00 → night 21:00, or an owl's
   // day 22:00 → night 04:00); treat [day, night) as the day span either way.
   const isDay = day <= night ? cur >= day && cur < night : cur >= day || cur < night;
-  return (isDay ? config.themeDay : config.themeNight) || config.theme || "hearth";
+  return isDay ? "themeDay" : "themeNight";
+}
+
+export function resolveTheme(config: HubConfig, now = new Date()): string {
+  return config[themeSlot(config, now)] || config.theme || "hearth";
 }
 
 export function useTheme(config: HubConfig | null): void {
