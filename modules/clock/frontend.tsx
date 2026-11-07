@@ -66,14 +66,14 @@ function ClockPanel(_props: PanelProps) {
     >
       <div className="flex items-end gap-3 leading-none">
         <span
-          className="font-mono font-light tracking-tight text-base-content"
+          className="font-display font-light tracking-tight text-base-content"
           style={{ fontSize: "clamp(56px, 9vw, 116px)" }}
         >
           {hr}:{m}
         </span>
         {(showSeconds || hour12) && (
           <span
-            className="pb-[0.12em] font-mono font-light text-base-content/70"
+            className="pb-[0.12em] font-display font-light text-base-content/70"
             style={{ fontSize: "clamp(20px, 3.2vw, 40px)" }}
           >
             {showSeconds && s}

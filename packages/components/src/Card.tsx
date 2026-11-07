@@ -54,7 +54,7 @@ export function Card({ instanceId, hotkey, surface = "panel", className, style, 
   const cardCtx = { instanceId, hotkey, focused };
 
   const classes = [
-    surface === "panel" ? "panel p-[clamp(14px,1.6vw,22px)]" : "",
+    surface === "panel" ? "panel p-[var(--hub-panel-padding)]" : "",
     "group relative flex flex-col min-h-0 overflow-hidden outline-none",
     className,
   ]

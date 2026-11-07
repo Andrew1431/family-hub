@@ -18,6 +18,42 @@
 @import "@fontsource/lora/400.css";
 @import "@fontsource/lora/600.css";
 @import "@fontsource/lora/400-italic.css";
+/* Families used by the "statement" themes in config/theme.*.css. Each is just
+   @font-face rules with unicode-range — the browser only downloads a file when
+   the active theme actually renders with that family. */
+@import "@fontsource/poiret-one/400.css";
+@import "@fontsource/josefin-sans/400.css";
+@import "@fontsource/josefin-sans/600.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "@fontsource/vt323/400.css";
+@import "@fontsource/orbitron/500.css";
+@import "@fontsource/orbitron/800.css";
+@import "@fontsource/exo-2/400.css";
+@import "@fontsource/exo-2/600.css";
+@import "@fontsource/exo-2/400-italic.css";
+@import "@fontsource/share-tech-mono/400.css";
+@import "@fontsource/fredoka/400.css";
+@import "@fontsource/fredoka/600.css";
+@import "@fontsource/cinzel/400.css";
+@import "@fontsource/cinzel/700.css";
+@import "@fontsource/eb-garamond/400.css";
+@import "@fontsource/eb-garamond/600.css";
+@import "@fontsource/eb-garamond/400-italic.css";
+@import "@fontsource/unifrakturmaguntia/400.css";
+@import "@fontsource/playfair-display/400.css";
+@import "@fontsource/playfair-display/800.css";
+@import "@fontsource/playfair-display/400-italic.css";
+@import "@fontsource/libre-franklin/400.css";
+@import "@fontsource/libre-franklin/600.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/architects-daughter/400.css";
+@import "@fontsource/bangers/400.css";
+@import "@fontsource/comic-neue/400.css";
+@import "@fontsource/comic-neue/700.css";
+@import "@fontsource/comic-neue/400-italic.css";
 
 @plugin "daisyui";
 
@@ -25,10 +61,65 @@
    Edit config/theme.local.css to customize. */
 @import "../../../config/theme.local.css";
 
+/* ── Theme "shape & voice" tokens ────────────────────────────────────────────
+   Colors are only half a theme. These are the defaults (the Hearth look);
+   any theme block in config/theme.local.css may override any of them, plus
+   Tailwind's own tokens (--font-sans/serif/mono/display, --radius-sm…2xl)
+   and daisyUI's (--radius-box/field/selector, --border, --depth). Zero
+   specificity (:where) + same layer as the theme blocks, so a theme always
+   wins; declared on every [data-theme] element too, so the var() defaults
+   re-resolve against that element's own theme (the picker's probe relies on
+   this). See the token reference at the top of config/theme.template.css. */
+@layer base {
+  :where(:root, [data-theme]) {
+    /* Canvas behind the grid */
+    --hub-canvas:
+      radial-gradient(ellipse 80% 60% at 20% 10%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, color-mix(in oklab, var(--color-secondary) 7%, transparent), transparent 60%);
+    --hub-canvas-size: auto;
+    --hub-gap: clamp(12px, 2vw, 24px);
+
+    /* Card surface */
+    --hub-panel-bg: var(--color-base-200);
+    --hub-panel-padding: clamp(14px, 1.6vw, 22px);
+    --hub-panel-border-width: 1px;
+    --hub-panel-border-style: solid;
+    --hub-panel-border-color: color-mix(
+      in oklab,
+      var(--color-primary) 6%,
+      color-mix(in oklab, var(--color-base-content) 9%, transparent)
+    );
+    --hub-panel-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 5%, transparent),
+      0 1px 2px rgba(0, 0, 0, 0.18);
+    --hub-focus-color: var(--color-primary);
+
+    /* Card titles ("WEATHER", "CALENDAR") */
+    --hub-label-font: var(--font-serif);
+    --hub-label-size: 0.75rem;
+    --hub-label-weight: 400;
+    --hub-label-style: normal;
+    --hub-label-tracking: 0.125em;
+    --hub-label-transform: uppercase;
+    --hub-label-color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    --hub-label-shadow: none;
+
+    /* Body text. --hub-root-size scales every rem-based size (text, spacing,
+       rounded corners) — useful for fonts that run small, like VT323. */
+    --hub-root-size: 100%;
+    --hub-tracking: normal;
+    --hub-text-shadow: none;
+  }
+}
+
 html,
 body,
 #root {
   height: 100%;
+}
+
+html {
+  font-size: var(--hub-root-size);
 }
 
 body {
@@ -36,13 +127,14 @@ body {
   font-family: var(--font-sans);
   color: var(--color-base-content);
   background-color: var(--color-base-100);
-  /* Soft ambient glow. NOTE: no `background-attachment: fixed` — it forces a
+  letter-spacing: var(--hub-tracking);
+  text-shadow: var(--hub-text-shadow);
+  /* Canvas (--hub-canvas; default a soft ambient glow). NOTE: no `background-attachment: fixed` — it forces a
      full-viewport repaint on every paint and stutters badly on the Pi's
      Chromium. A plain (scrolling) gradient is effectively free here since the
      dashboard never scrolls. */
-  background-image:
-    radial-gradient(ellipse 80% 60% at 20% 10%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 80% 90%, color-mix(in oklab, var(--color-secondary) 7%, transparent), transparent 60%);
+  background-image: var(--hub-canvas);
+  background-size: var(--hub-canvas-size);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,29 +142,26 @@ body {
    `backdrop-filter: blur()` is the single worst performer in Chromium on the
    Raspberry Pi, so we deliberately avoid it. A solid surface also reads far
    better across a room than translucent glass.
-   The edge is a quiet warm hairline (a whisper of primary in the border) plus
-   a 1px top sheen — the "raised" cue — all static, no per-frame cost. */
+   By default the edge is a quiet warm hairline (a whisper of primary in the
+   border) plus a 1px top sheen — the "raised" cue — all static, no per-frame
+   cost. Every part of it is a theme token (--hub-panel-*). */
 @utility panel {
   border-radius: var(--radius-box);
-  border: 1px solid
-    color-mix(
-      in oklab,
-      var(--color-primary) 6%,
-      color-mix(in oklab, var(--color-base-content) 9%, transparent)
-    );
-  background: var(--color-base-200);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 5%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.18);
+  border: var(--hub-panel-border-width) var(--hub-panel-border-style) var(--hub-panel-border-color);
+  background: var(--hub-panel-bg);
+  box-shadow: var(--hub-panel-shadow);
 }
 
 /* Small uppercase section label (e.g. "WEATHER", "CALENDAR"). */
 @utility panel-label {
-  font-family: var(--font-serif);
-  font-size: 0.75rem;
-  letter-spacing: 0.125em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  font-family: var(--hub-label-font);
+  font-size: var(--hub-label-size);
+  font-weight: var(--hub-label-weight);
+  font-style: var(--hub-label-style);
+  letter-spacing: var(--hub-label-tracking);
+  text-transform: var(--hub-label-transform);
+  color: var(--hub-label-color);
+  text-shadow: var(--hub-label-shadow);
 }
 
 /* Pulsing glow applied to a focused card. Animate only box-shadow (cheap) —
@@ -80,13 +169,15 @@ body {
 @keyframes hub-card-pulse {
   0%, 100% {
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent),
-      0 0 12px color-mix(in oklab, var(--color-primary) 18%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--hub-focus-color) 35%, transparent),
+      0 0 12px color-mix(in oklab, var(--hub-focus-color) 18%, transparent),
+      var(--hub-panel-shadow);
   }
   50% {
     box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-primary) 55%, transparent),
-      0 0 22px color-mix(in oklab, var(--color-primary) 32%, transparent);
+      0 0 0 1px color-mix(in oklab, var(--hub-focus-color) 55%, transparent),
+      0 0 22px color-mix(in oklab, var(--hub-focus-color) 32%, transparent),
+      var(--hub-panel-shadow);
   }
 }
 
@@ -97,7 +188,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .panel[data-focused="true"] {
     animation: none;
-    box-shadow: 0 0 0 1px var(--color-primary);
+    box-shadow: 0 0 0 1px var(--hub-focus-color), var(--hub-panel-shadow);
   }
 }
 
@@ -130,6 +221,7 @@ section[data-photo-mode="true"] {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
+  text-shadow: none;
   animation: none;
   pointer-events: none; /* any touch just wakes the screen underneath */
 }

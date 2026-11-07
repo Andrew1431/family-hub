@@ -17,6 +17,12 @@ export interface ThemeInfo {
     primary: string;
     accent: string;
   };
+  /** Shape & voice probed the same way: card-title font, card corner and edge. */
+  look: {
+    font: string;
+    radius: string;
+    border: string;
+  };
 }
 
 const THEME_SELECTOR = /\[data-theme=(?:"|')?([\w-]+)(?:"|')?\]/g;
@@ -50,6 +56,12 @@ export function discoverThemes(): ThemeInfo[] {
   const probe = document.createElement("div");
   probe.style.display = "none";
   document.body.appendChild(probe);
+  // Tokens a theme doesn't set (fonts, mostly) are inherited from <html> —
+  // i.e. from whichever theme is live. Drop it for the duration so the probe
+  // inherits the neutral defaults instead. Synchronous, so it never paints.
+  const root = document.documentElement;
+  const live = root.getAttribute("data-theme");
+  root.removeAttribute("data-theme");
   const themes: ThemeInfo[] = [];
   try {
     for (const name of names) {
@@ -68,10 +80,20 @@ export function discoverThemes(): ThemeInfo[] {
           primary: v("--color-primary"),
           accent: v("--color-accent"),
         },
+        look: {
+          font: v("--hub-label-font"),
+          radius: v("--radius-box"),
+          border: [
+            v("--hub-panel-border-width"),
+            v("--hub-panel-border-style"),
+            v("--hub-panel-border-color"),
+          ].join(" "),
+        },
       });
     }
   } finally {
     probe.remove();
+    if (live !== null) root.setAttribute("data-theme", live);
   }
   // Stable, human-friendly order: dark first (the default family), then name.
   return themes.sort((a, b) =>

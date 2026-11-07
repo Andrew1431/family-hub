@@ -50,7 +50,7 @@ function WeatherPanel(_props: PanelProps) {
         </span>
         <div>
           <div
-            className="font-mono font-light leading-none text-base-content"
+            className="font-display font-light leading-none text-base-content"
             style={{ fontSize: "clamp(38px, 5vw, 60px)" }}
           >
             {data.temp}°{data.unit}

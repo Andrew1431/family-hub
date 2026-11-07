@@ -318,19 +318,27 @@ function ThemeGrid({
                 : "border-base-content/10 bg-base-content/5 hover:border-base-content/25"
             }`}
           >
-            {/* Live swatch: canvas chip with a raised panel + accent dots. */}
+            {/* Live swatch: canvas chip with a raised panel (the theme's own
+                corner + edge), its title font, and accent dots. */}
             <span
               className="flex h-10 w-full items-center justify-center gap-1 rounded-lg border border-black/10"
               style={{ backgroundColor: t.swatch.base }}
               aria-hidden
             >
               <span
-                className="flex h-6 items-center gap-1 rounded-md px-1.5"
-                style={{ backgroundColor: t.swatch.panel }}
+                className="flex h-7 items-center gap-1 px-1.5"
+                style={{
+                  backgroundColor: t.swatch.panel,
+                  // Scaled down: a 2rem card corner would swallow a 28px chip.
+                  borderRadius: `calc(${t.look.radius || "0px"} * 0.4)`,
+                  border: t.look.border,
+                }}
               >
+                <span className="text-sm leading-none" style={{ fontFamily: t.look.font, color: t.swatch.text }}>
+                  Aa
+                </span>
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: t.swatch.primary }} />
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: t.swatch.accent }} />
-                <span className="h-1 w-4 rounded-full opacity-60" style={{ backgroundColor: t.swatch.text }} />
               </span>
             </span>
             <span className="flex items-center justify-between gap-1">

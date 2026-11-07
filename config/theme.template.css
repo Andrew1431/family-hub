@@ -20,11 +20,46 @@
    In a LIGHT theme keep base-200 (panels) LIGHTER than base-100 (canvas) so
    cards read as raised; in a dark theme it's the reverse.
 
+   ── Beyond color: shape & voice ────────────────────────────────────────────
+   A theme can also restyle typography, corners, borders, shadows and the
+   canvas. Put those in a plain `[data-theme="name"] { … }` rule next to the
+   theme's @plugin block — NOT inside it: Tailwind's @plugin parser splits
+   values on commas, so font stacks and layered shadows/gradients come out
+   mangled there. Every token is optional; unset ones keep the Hearth look.
+
+     Fonts (Tailwind)   --font-sans  body · --font-serif  captions, italics
+                        --font-mono  small figures · --font-display  big
+                        numerals (clock, temperature; defaults to mono)
+     Corners            --radius-box  cards/modals · --radius-field  inputs
+                        --radius-selector  toggles (daisyUI)
+                        --radius-sm/-md/-lg/-xl/-2xl  inner chips & rows
+     Canvas             --hub-canvas  background-image layers
+                        --hub-canvas-size  their background-size(s)
+                        --hub-gap  space between cards
+     Cards              --hub-panel-bg  background shorthand (layer textures
+                                        over var(--color-base-200))
+                        --hub-panel-border-width/-style/-color
+                        --hub-panel-shadow · --hub-panel-padding
+                        --hub-focus-color  focused-card glow
+     Card titles        --hub-label-font/-size/-weight/-style/-tracking/
+                        -transform/-color/-shadow
+     Text               --hub-root-size  scales all rem sizes (e.g. 112%)
+                        --hub-tracking  letter-spacing
+                        --hub-text-shadow  e.g. a neon/phosphor glow
+     daisyUI            --border  control border width · --depth 0|1
+                        --noise 0|1  grain on buttons
+
+   Fonts must be self-hosted (the mirror may be offline): the families named
+   below are bundled via @fontsource in packages/ui/src/styles.css — add an
+   import there to use another one.
+
    Three themes ship by default:
      • "hearth"       – warm dark (default): copper on cocoa
      • "hearth-day"   – warm light: copper on parchment
      • "hearth-night" – dim ember: low-glare for evenings (pairs with
                         hearth-day or hearth in the Day & night mode)
+   …then palette variants, and at the end the "statement" themes, which use
+   the shape & voice tokens to change far more than color.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Fonts. Families are pulled in (self-hosted, offline-friendly) by the UI via
@@ -33,6 +68,7 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Lora", ui-serif, Georgia, serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-mono);
 }
 
 /* ── Hearth (warm dark, default) ───────────────────────────────────────────── */
@@ -869,4 +905,648 @@
   --border: 1px;
   --depth: 1;
   --noise: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Statement themes — each one restyles type, corners, borders, shadows and
+   the canvas, not just the palette. Pattern: an @plugin block for daisyUI's
+   tokens, then a [data-theme] rule for the shape & voice tokens (see the
+   reference at the top of this file). All textures are static gradients —
+   painted once, no blur or animation — so they stay cheap on the Pi.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Gatsby (art deco — gilt frames on onyx, sunburst canvas) ──────────────── */
+@plugin "daisyui/theme" {
+  name: "gatsby";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #0c0b09;
+  --color-base-200: #16140f;
+  --color-base-300: #221e16;
+  --color-base-content: #f1e6cc;
+
+  --color-primary: #d9b25f;
+  --color-primary-content: #1a1205;
+  --color-secondary: #3fa38a;
+  --color-secondary-content: #04211a;
+  --color-accent: #e7cf96;
+  --color-accent-content: #231806;
+  --color-neutral: #2a251b;
+  --color-neutral-content: #d8c9a6;
+
+  --color-info: #7fa8d9;
+  --color-info-content: #0b1726;
+  --color-success: #57b98c;
+  --color-success-content: #05231a;
+  --color-warning: #e3a443;
+  --color-warning-content: #261703;
+  --color-error: #d9614f;
+  --color-error-content: #2a0904;
+
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="gatsby"] {
+  --font-sans: "Josefin Sans", ui-sans-serif, sans-serif;
+  --font-serif: "Poiret One", "Josefin Sans", ui-serif, serif;
+  --font-display: "Poiret One", "Josefin Sans", sans-serif;
+  --font-mono: "Josefin Sans", ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  /* Faint gilt sunburst rising from below the screen. */
+  --hub-canvas:
+    radial-gradient(ellipse 70% 55% at 50% 100%, color-mix(in oklab, var(--color-primary) 14%, transparent), transparent 70%),
+    repeating-conic-gradient(from -90deg at 50% 115%, color-mix(in oklab, var(--color-primary) 7%, transparent) 0deg 1.5deg, transparent 1.5deg 6deg);
+
+  /* Double gilt rule + an inner hairline frame inset 6px. */
+  --hub-panel-border-width: 4px;
+  --hub-panel-border-style: double;
+  --hub-panel-border-color: color-mix(in oklab, var(--color-primary) 70%, transparent);
+  --hub-panel-shadow:
+    inset 0 0 0 5px var(--color-base-200),
+    inset 0 0 0 6px color-mix(in oklab, var(--color-primary) 30%, transparent),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  --hub-panel-padding: clamp(18px, 2vw, 28px);
+
+  --hub-label-font: "Poiret One", "Josefin Sans", sans-serif;
+  --hub-label-size: 0.85rem;
+  --hub-label-tracking: 0.38em;
+  --hub-label-color: var(--color-primary);
+  --hub-tracking: 0.02em;
+}
+
+/* ── Brutalist (neo-brutal poster — slab borders, hard offset shadows) ─────── */
+@plugin "daisyui/theme" {
+  name: "brutalist";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ebe6da;
+  --color-base-200: #fffdf6;
+  --color-base-300: #d9d2c2;
+  --color-base-content: #111111;
+
+  --color-primary: #ff4d1f;
+  --color-primary-content: #111111;
+  --color-secondary: #2f52ff;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ffd60a;
+  --color-accent-content: #111111;
+  --color-neutral: #111111;
+  --color-neutral-content: #fffdf6;
+
+  --color-info: #2f52ff;
+  --color-info-content: #ffffff;
+  --color-success: #00a86b;
+  --color-success-content: #ffffff;
+  --color-warning: #ff9f1c;
+  --color-warning-content: #111111;
+  --color-error: #e5002b;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="brutalist"] {
+  --font-sans: "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-serif: "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  --hub-canvas: none;
+  --hub-gap: clamp(16px, 2.4vw, 30px);
+
+  --hub-panel-border-width: 3px;
+  --hub-panel-border-color: var(--color-base-content);
+  --hub-panel-shadow: 7px 7px 0 var(--color-base-content);
+  --hub-focus-color: var(--color-secondary);
+
+  --hub-label-font: "Space Mono", ui-monospace, monospace;
+  --hub-label-size: 0.8rem;
+  --hub-label-weight: 700;
+  --hub-label-tracking: 0.08em;
+  --hub-label-color: var(--color-base-content);
+  --hub-tracking: -0.01em;
+}
+
+/* ── Mainframe (CRT terminal — VT323, scanlines, phosphor glow) ────────────── */
+@plugin "daisyui/theme" {
+  name: "mainframe";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #020702;
+  --color-base-200: #061206;
+  --color-base-300: #0c1f0c;
+  --color-base-content: #7dff9b;
+
+  --color-primary: #39ff6a;
+  --color-primary-content: #021204;
+  --color-secondary: #ffb000;
+  --color-secondary-content: #1f1500;
+  --color-accent: #4fe3ff;
+  --color-accent-content: #02161b;
+  --color-neutral: #0f2a12;
+  --color-neutral-content: #7dff9b;
+
+  --color-info: #4fe3ff;
+  --color-info-content: #02161b;
+  --color-success: #39ff6a;
+  --color-success-content: #021204;
+  --color-warning: #ffb000;
+  --color-warning-content: #1f1500;
+  --color-error: #ff4f4f;
+  --color-error-content: #1f0303;
+
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="mainframe"] {
+  --font-sans: "VT323", ui-monospace, monospace;
+  --font-serif: "VT323", ui-monospace, monospace;
+  --font-mono: "VT323", ui-monospace, monospace;
+  --font-display: "VT323", ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  /* VT323 runs small — scale every rem size up a notch. */
+  --hub-root-size: 115%;
+  --hub-tracking: 0.03em;
+  --hub-text-shadow: 0 0 6px color-mix(in oklab, var(--color-primary) 55%, transparent);
+
+  /* Tube vignette on the canvas, scanlines on every screen. */
+  --hub-canvas: radial-gradient(ellipse 90% 80% at 50% 50%, color-mix(in oklab, var(--color-primary) 6%, transparent), transparent 75%);
+  --hub-panel-bg:
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+    var(--color-base-200);
+  --hub-panel-border-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  --hub-panel-shadow:
+    inset 0 0 28px color-mix(in oklab, var(--color-primary) 10%, transparent),
+    0 0 14px color-mix(in oklab, var(--color-primary) 14%, transparent);
+
+  --hub-label-font: "VT323", ui-monospace, monospace;
+  --hub-label-size: 1.05rem;
+  --hub-label-tracking: 0.12em;
+  --hub-label-color: var(--color-primary);
+  --hub-label-shadow: 0 0 8px color-mix(in oklab, var(--color-primary) 70%, transparent);
+}
+
+/* ── Outrun (neon grid — Orbitron, pink glow, horizon grid canvas) ─────────── */
+@plugin "daisyui/theme" {
+  name: "outrun";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #0b0220;
+  --color-base-200: #170736;
+  --color-base-300: #24104d;
+  --color-base-content: #fbeaff;
+
+  --color-primary: #ff2a8a;
+  --color-primary-content: #1c0010;
+  --color-secondary: #18e0f0;
+  --color-secondary-content: #011a1d;
+  --color-accent: #ffc93c;
+  --color-accent-content: #241800;
+  --color-neutral: #2a1458;
+  --color-neutral-content: #e3cdfb;
+
+  --color-info: #18e0f0;
+  --color-info-content: #011a1d;
+  --color-success: #3dffb0;
+  --color-success-content: #002417;
+  --color-warning: #ffc93c;
+  --color-warning-content: #241800;
+  --color-error: #ff4d5e;
+  --color-error-content: #26000a;
+
+  --radius-selector: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+[data-theme="outrun"] {
+  --font-sans: "Exo 2", ui-sans-serif, sans-serif;
+  --font-serif: "Exo 2", ui-sans-serif, sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, monospace;
+  --font-display: "Orbitron", "Exo 2", sans-serif;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+
+  /* Top layer hides the grid above the "horizon"; below it cyan lines fade
+     in over a low magenta sun-glow. */
+  --hub-canvas:
+    linear-gradient(to bottom, var(--color-base-100) 45%, transparent 100%),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-secondary) 22%, transparent) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--color-primary) 22%, transparent) 0 1px, transparent 1px 48px),
+    radial-gradient(ellipse 60% 40% at 50% 70%, color-mix(in oklab, var(--color-primary) 28%, transparent), transparent 70%);
+  --hub-text-shadow: 0 0 10px color-mix(in oklab, var(--color-primary) 30%, transparent);
+
+  --hub-panel-bg: linear-gradient(160deg, var(--color-base-300), var(--color-base-200) 55%, var(--color-base-100));
+  --hub-panel-border-width: 2px;
+  --hub-panel-border-color: color-mix(in oklab, var(--color-primary) 75%, transparent);
+  --hub-panel-shadow:
+    0 0 18px color-mix(in oklab, var(--color-primary) 35%, transparent),
+    inset 0 0 22px color-mix(in oklab, var(--color-primary) 14%, transparent);
+  --hub-focus-color: var(--color-secondary);
+
+  --hub-label-font: "Orbitron", "Exo 2", sans-serif;
+  --hub-label-size: 0.72rem;
+  --hub-label-weight: 800;
+  --hub-label-tracking: 0.28em;
+  --hub-label-color: var(--color-secondary);
+  --hub-label-shadow: 0 0 8px color-mix(in oklab, var(--color-secondary) 70%, transparent);
+}
+
+/* ── Storybook (bubbly picture-book — Fredoka, chunky outlines, polka dots) ── */
+@plugin "daisyui/theme" {
+  name: "storybook";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #fff1df;
+  --color-base-200: #fffbf4;
+  --color-base-300: #f8e2c6;
+  --color-base-content: #3e2b5c;
+
+  --color-primary: #ff6f61;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7a68f0;
+  --color-secondary-content: #ffffff;
+  --color-accent: #1fb88f;
+  --color-accent-content: #ffffff;
+  --color-neutral: #f1d9bb;
+  --color-neutral-content: #3e2b5c;
+
+  --color-info: #3d8bfd;
+  --color-info-content: #ffffff;
+  --color-success: #1fb88f;
+  --color-success-content: #ffffff;
+  --color-warning: #f59f00;
+  --color-warning-content: #ffffff;
+  --color-error: #ef476f;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 2rem;
+  --radius-field: 1.25rem;
+  --radius-box: 2rem;
+  --size-selector: 0.3rem;
+  --size-field: 0.3rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
+}
+[data-theme="storybook"] {
+  --font-sans: "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+  --font-serif: "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+  --font-mono: "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+  --font-display: "Fredoka", ui-rounded, ui-sans-serif, sans-serif;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  --hub-canvas:
+    radial-gradient(color-mix(in oklab, var(--color-primary) 16%, transparent) 2.5px, transparent 3px),
+    radial-gradient(color-mix(in oklab, var(--color-secondary) 12%, transparent) 2.5px, transparent 3px);
+  --hub-canvas-size: 34px 34px, 34px 34px;
+
+  --hub-panel-border-width: 3px;
+  --hub-panel-border-color: color-mix(in oklab, var(--color-base-content) 85%, transparent);
+  --hub-panel-shadow: 0 7px 0 color-mix(in oklab, var(--color-base-content) 22%, transparent);
+  --hub-focus-color: var(--color-secondary);
+
+  --hub-label-font: "Fredoka", ui-rounded, sans-serif;
+  --hub-label-size: 1rem;
+  --hub-label-weight: 600;
+  --hub-label-tracking: 0.02em;
+  --hub-label-transform: none;
+  --hub-label-color: var(--color-primary);
+}
+/* Offset the second dot layer half a tile, for a staggered polka dot. */
+[data-theme="storybook"] body {
+  background-position: 0 0, 17px 17px;
+}
+
+/* ── Grimoire (illuminated manuscript — blackletter, gilt double rules) ────── */
+@plugin "daisyui/theme" {
+  name: "grimoire";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #140d09;
+  --color-base-200: #22160f;
+  --color-base-300: #312117;
+  --color-base-content: #efe0bf;
+
+  --color-primary: #d6a94c;
+  --color-primary-content: #1d1304;
+  --color-secondary: #b8483e;
+  --color-secondary-content: #fff1e8;
+  --color-accent: #5aa88f;
+  --color-accent-content: #06201a;
+  --color-neutral: #3a281b;
+  --color-neutral-content: #dccaa6;
+
+  --color-info: #7d9fd0;
+  --color-info-content: #0d1626;
+  --color-success: #6aa86a;
+  --color-success-content: #0a1f0a;
+  --color-warning: #d99a3b;
+  --color-warning-content: #251603;
+  --color-error: #c9473f;
+  --color-error-content: #fff0ec;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 1;
+}
+[data-theme="grimoire"] {
+  --font-sans: "EB Garamond", ui-serif, Georgia, serif;
+  --font-serif: "EB Garamond", ui-serif, Georgia, serif;
+  --font-mono: "Cinzel", "EB Garamond", ui-serif, serif;
+  --font-display: "Cinzel", "EB Garamond", ui-serif, serif;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
+
+  /* Candlelight pooling on dark leather. */
+  --hub-canvas:
+    radial-gradient(ellipse 55% 45% at 30% 25%, color-mix(in oklab, var(--color-warning) 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55));
+  --hub-root-size: 106%;
+
+  --hub-panel-bg:
+    radial-gradient(ellipse at 50% 35%, color-mix(in oklab, var(--color-primary) 7%, transparent), transparent 70%),
+    var(--color-base-200);
+  --hub-panel-border-width: 4px;
+  --hub-panel-border-style: double;
+  --hub-panel-border-color: color-mix(in oklab, var(--color-primary) 55%, transparent);
+  --hub-panel-shadow:
+    inset 0 0 36px rgba(0, 0, 0, 0.45),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+
+  --hub-label-font: "UnifrakturMaguntia", "Cinzel", serif;
+  --hub-label-size: 1.15rem;
+  --hub-label-tracking: 0.03em;
+  --hub-label-transform: none;
+  --hub-label-color: var(--color-primary);
+}
+
+/* ── Broadsheet (morning paper — Playfair headlines, ink rules, newsprint) ─── */
+@plugin "daisyui/theme" {
+  name: "broadsheet";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #e7e0cd;
+  --color-base-200: #f4efe1;
+  --color-base-300: #d6cdb5;
+  --color-base-content: #1b1814;
+
+  --color-primary: #a3161a;
+  --color-primary-content: #fbf6ea;
+  --color-secondary: #1f3a5f;
+  --color-secondary-content: #f4efe1;
+  --color-accent: #3c6a4b;
+  --color-accent-content: #f4efe1;
+  --color-neutral: #1b1814;
+  --color-neutral-content: #f4efe1;
+
+  --color-info: #1f4f8a;
+  --color-info-content: #ffffff;
+  --color-success: #2e6b3f;
+  --color-success-content: #ffffff;
+  --color-warning: #a8650a;
+  --color-warning-content: #ffffff;
+  --color-error: #a3161a;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="broadsheet"] {
+  --font-sans: "Libre Franklin", ui-sans-serif, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "Courier Prime", ui-monospace, monospace;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  --hub-canvas: none;
+  --hub-gap: clamp(10px, 1.4vw, 18px);
+
+  /* Hairline box with a thick-thin "masthead" rule across the top. */
+  --hub-panel-border-color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  --hub-panel-shadow:
+    inset 0 4px 0 var(--color-base-content),
+    inset 0 6px 0 var(--color-base-200),
+    inset 0 7px 0 var(--color-base-content);
+  --hub-panel-padding: clamp(16px, 1.8vw, 24px);
+  --hub-focus-color: var(--color-primary);
+
+  --hub-label-font: "Libre Franklin", ui-sans-serif, sans-serif;
+  --hub-label-size: 0.7rem;
+  --hub-label-weight: 600;
+  --hub-label-tracking: 0.24em;
+  --hub-label-color: var(--color-base-content);
+}
+
+/* ── Blueprint (drafting table — cyanotype grid, dashed rules, hand lettering) */
+@plugin "daisyui/theme" {
+  name: "blueprint";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #0e3a69;
+  --color-base-200: #124579;
+  --color-base-300: #19548f;
+  --color-base-content: #eaf3ff;
+
+  --color-primary: #ffe08a;
+  --color-primary-content: #1f1800;
+  --color-secondary: #9fd8ff;
+  --color-secondary-content: #062038;
+  --color-accent: #ff9e7a;
+  --color-accent-content: #2a0e04;
+  --color-neutral: #1d5c9b;
+  --color-neutral-content: #eaf3ff;
+
+  --color-info: #9fd8ff;
+  --color-info-content: #062038;
+  --color-success: #8ef0b5;
+  --color-success-content: #04251a;
+  --color-warning: #ffe08a;
+  --color-warning-content: #1f1800;
+  --color-error: #ff8a8a;
+  --color-error-content: #2a0404;
+
+  --radius-selector: 0;
+  --radius-field: 0;
+  --radius-box: 0;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="blueprint"] {
+  --font-sans: "Architects Daughter", ui-sans-serif, sans-serif;
+  --font-serif: "Architects Daughter", ui-sans-serif, sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, monospace;
+  --font-display: "Share Tech Mono", ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+
+  /* Major + minor drafting grid. */
+  --hub-canvas:
+    linear-gradient(color-mix(in oklab, var(--color-base-content) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-base-content) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklab, var(--color-base-content) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-base-content) 6%, transparent) 1px, transparent 1px);
+  --hub-canvas-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+
+  /* Translucent sheet: the grid shows through (no blur — just alpha). */
+  --hub-panel-bg: color-mix(in oklab, var(--color-base-200) 82%, transparent);
+  --hub-panel-border-width: 2px;
+  --hub-panel-border-style: dashed;
+  --hub-panel-border-color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --hub-panel-shadow: none;
+
+  --hub-label-font: "Share Tech Mono", ui-monospace, monospace;
+  --hub-label-size: 0.8rem;
+  --hub-label-tracking: 0.3em;
+  --hub-label-color: var(--color-primary);
+}
+
+/* ── Comic (pop-art panels — Bangers, ink outlines, halftone dots) ─────────── */
+@plugin "daisyui/theme" {
+  name: "comic";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #ffd93b;
+  --color-base-200: #fffef5;
+  --color-base-300: #f1e4a6;
+  --color-base-content: #141414;
+
+  --color-primary: #e3262f;
+  --color-primary-content: #ffffff;
+  --color-secondary: #1c64d8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #00a676;
+  --color-accent-content: #ffffff;
+  --color-neutral: #141414;
+  --color-neutral-content: #fffef5;
+
+  --color-info: #1c64d8;
+  --color-info-content: #ffffff;
+  --color-success: #00a676;
+  --color-success-content: #ffffff;
+  --color-warning: #ff8c00;
+  --color-warning-content: #141414;
+  --color-error: #e3262f;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="comic"] {
+  --font-sans: "Comic Neue", ui-rounded, ui-sans-serif, sans-serif;
+  --font-serif: "Comic Neue", ui-rounded, ui-sans-serif, sans-serif;
+  --font-mono: "Bangers", "Comic Neue", sans-serif;
+  --font-display: "Bangers", "Comic Neue", sans-serif;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
+
+  /* Ben-Day halftone dots over the yellow page. */
+  --hub-canvas: radial-gradient(color-mix(in oklab, var(--color-primary) 30%, transparent) 2px, transparent 2.5px);
+  --hub-canvas-size: 14px 14px;
+  --hub-gap: clamp(16px, 2.4vw, 30px);
+
+  --hub-panel-border-width: 4px;
+  --hub-panel-border-color: var(--color-base-content);
+  --hub-panel-shadow: 8px 8px 0 var(--color-base-content);
+  --hub-focus-color: var(--color-secondary);
+  --hub-tracking: 0.01em;
+
+  --hub-label-font: "Bangers", "Comic Neue", sans-serif;
+  --hub-label-size: 1.35rem;
+  --hub-label-tracking: 0.06em;
+  --hub-label-color: var(--color-primary);
+  --hub-label-shadow: 2px 2px 0 var(--color-base-content);
 }

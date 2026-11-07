@@ -76,7 +76,7 @@ export function DashboardGrid({
         ...(rows
           ? { gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }
           : { gridAutoRows: "minmax(90px, auto)" }),
-        gap: "clamp(12px, 2vw, 24px)",
+        gap: "var(--hub-gap)",
       }}
     >
       {dashboard.widgets.map((w) => {
