@@ -26,6 +26,7 @@ modules/*
 !modules/google-oauth/
 !modules/notes/
 !modules/photos-drive/
+!modules/recipes/
 !modules/todo-google/
 !modules/weather/
 # ...but still never track any module's local config override.

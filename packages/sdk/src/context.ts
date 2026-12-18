@@ -16,6 +16,11 @@ export interface ModuleContext {
   readonly secrets: KVStore;
   /** Per-module private data (history, caches) — persisted, never exposed via `/config`. */
   readonly store: KVStore;
+  /**
+   * Absolute path of a folder on disk reserved for this module's files (uploaded
+   * images, caches). Not created until you write to it — `mkdir -p` first.
+   */
+  readonly dataDir: string;
   /** Real-time pub/sub bridged to the frontend over WebSocket. */
   readonly bus: EventBus;
   /** Shared capability registry — register tools here to expose them to the AI. */
@@ -50,6 +55,7 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export interface RouteHandlerArgs {
   params: Record<string, string>;
   query: Record<string, unknown>;
+  /** Parsed JSON, or a `Uint8Array` of raw bytes for an `image/*` upload. */
   body: unknown;
 }
 

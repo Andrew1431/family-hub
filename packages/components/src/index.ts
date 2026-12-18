@@ -9,7 +9,7 @@ export type { CardProps } from "./Card.js";
 
 export { Title } from "./Title.js";
 
-export { HotkeyProvider, useHotkey, useCard, useModuleHotkeys } from "./hotkeys.js";
+export { HotkeyProvider, useHotkey, useCard, useModuleHotkeys, isModalOpen } from "./hotkeys.js";
 export type { HotkeyProviderProps, CardContextValue } from "./hotkeys.js";
 
 export { Modal } from "./Modal.js";

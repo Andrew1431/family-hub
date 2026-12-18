@@ -8,6 +8,29 @@ import {
   type ReactNode,
 } from "react";
 
+// ── Open-modal tracking ──────────────────────────────────────────────────────
+// A dialog owns the keyboard while it's up: card hotkeys, dashboard-switching
+// digits and the assistant's Space must not fire underneath it. `Modal` counts
+// itself in and out here; the provider (and the shell's own global shortcuts,
+// via `isModalOpen`) stand down while the count is non-zero.
+let openModals = 0;
+
+/** Whether any `Modal` is currently on screen. */
+export function isModalOpen(): boolean {
+  return openModals > 0;
+}
+
+/** Mark a dialog as open; call the returned function when it closes. */
+export function trackOpenModal(): () => void {
+  openModals++;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    openModals--;
+  };
+}
+
 // ── HotkeyContext (shell-owned) ───────────────────────────────────────────────
 
 interface HotkeyContextValue {
@@ -81,9 +104,19 @@ export function HotkeyProvider({ hotkeys, enabled = true, children }: HotkeyProv
   // NOT used by Card.onBlur — at that point focus has already moved to a new
   // element, and blurring document.activeElement would steal it away.
   const clearFocus = useCallback(() => {
+    // A dialog opened from the card is still in use — check again later rather
+    // than blurring the field someone is typing in.
+    if (isModalOpen()) {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(() => clearFocusRef.current(), IDLE_MS);
+      return;
+    }
     setFocusedId(null);
     (document.activeElement as HTMLElement | null)?.blur();
   }, []);
+
+  const clearFocusRef = useRef(clearFocus);
+  clearFocusRef.current = clearFocus;
 
   const resetIdleTimer = useCallback((id: string) => {
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -116,6 +149,7 @@ export function HotkeyProvider({ hotkeys, enabled = true, children }: HotkeyProv
     if (!enabled) return;
 
     const onKey = (e: KeyboardEvent) => {
+      if (isModalOpen()) return; // the dialog handles its own keys
       const key = e.key.toLowerCase();
       const current = focusedRef.current;
       const el = e.target as HTMLElement | null;

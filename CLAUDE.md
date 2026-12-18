@@ -39,7 +39,7 @@ packages/
                          openGoogleOAuth) + backend auth/route helpers. Also built dist.
   tooling/  @hub/tooling — seed.mjs (template→local config seeder), gen-modules.mjs
                          (scans modules/ → writes ui/src/modules.generated.ts).
-modules/    clock, weather, calendar-google, todo-google, notes, photos-drive, assistant, …
+modules/    clock, weather, calendar-google, todo-google, notes, photos-drive, recipes, assistant, …
             — each a mini-package with manifest.ts (+ backend.ts and/or frontend.tsx,
             config.template.json). Large modules split their UI into modules/<name>/frontend/
             (Panel, Settings, views…); frontend.tsx at the root stays as the thin entry that
@@ -89,6 +89,8 @@ frontend. The loader (`packages/core/src/loader.ts`) discovers them at boot.
   hover/keyboard-focus) that opens it in the core-owned `SettingsModal`. No cog if no `Settings`.
 
 ### Routing notes
+- `body` is parsed JSON, or a `Uint8Array` for an `image/*` upload (≤12 MB; sniff the bytes, don't
+  trust the declared type). `ctx.dataDir` is a per-module folder (`data/modules/<name>/`) for files.
 - Handlers receive `{ params, query, body }` and return a value → JSON. To send a raw response
   (HTML page, redirect) return `html(...)` / `redirect(...)` from `@hub/sdk` (see `sdk/src/http.ts`).
 - The core owns a generic `GET/PUT /api/m/:name/config` over the module's config store
@@ -204,6 +206,9 @@ light themes `base-200` (panels) is LIGHTER than `base-100` (canvas); dark is th
 - **`exactOptionalPropertyTypes`:** never assign `undefined` to an optional prop; build it
   conditionally (`...(x ? { x } : {})`). **`noUncheckedIndexedAccess`:** index access is `T | undefined`.
 - **After editing `@hub/sdk`, rebuild it** (`pnpm --filter @hub/sdk build`) — consumers load `dist`.
+- **Dialogs own the keyboard.** While any `Modal` is mounted, `HotkeyProvider` and the shell's
+  global keys (digits, Space) stand down (`isModalOpen()` from `@hub/components`), so a module
+  dialog can bind plain keys on `window`. Don't stack two `Modal`s — Esc closes both.
 - **Layout/overflow:** the dashboard is locked to the viewport (`h-full overflow-hidden`); each card
   is a hard-bounded box that owns its own scroll. Don't let content grow the page.
 
@@ -216,6 +221,7 @@ light themes `base-200` (panels) is LIGHTER than `base-100` (canvas); dark is th
 | calendar-google | **real, verified live** — ICS subscriptions (read) + Google OAuth accounts (read/write). Merged, day-grouped; OAuth connect + basic event creation confirmed working. |
 | todo-google | **still mock** — shaped like Google Tasks; not wired to real API yet. |
 | assistant | **real** — Claude proxy + tool-use over the capability registry. Needs `ANTHROPIC_API_KEY`. |
+| recipes | **real (local data)** — full-tab recipe library (CRUD, tags, effort flames, times, source link, photo). Recipes in `ctx.store`, photos in `ctx.dataDir/images` (phone upload via QR → `GET /upload/:id`). Recipes are *queued*, then "Add to grocery list" opens a keyboard-driven checklist (merged duplicates, list picker, already-on-list flags) and hands off via `todo_list_tasks` / `todo_add_tasks` capabilities — the cross-module pattern. |
 
 **Next up:** Google **Tasks** module (reuses the shared Google client + per-module connect, mirrors
 the calendar's OAuth pattern). Later: calendar multiple-view toggle (day/week/agenda/month);

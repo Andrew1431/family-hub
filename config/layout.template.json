@@ -22,6 +22,14 @@
       "widgets": [
         { "id": "calendar-full", "module": "calendar-google", "col": 1, "row": 1, "w": 12, "h": 6, "settings": { "view": "month" } }
       ]
+    },
+    {
+      "id": "recipes",
+      "icon": "meals",
+      "label": "Recipes",
+      "widgets": [
+        { "id": "recipes-full", "module": "recipes", "col": 1, "row": 1, "w": 12, "h": 6 }
+      ]
     }
   ]
 }

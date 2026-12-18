@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { ScrollView } from "./ScrollView.js";
 import { IconX } from "./icons.js";
+import { trackOpenModal } from "./hotkeys.js";
 
 export interface ModalProps {
   title: string;
@@ -46,6 +47,8 @@ export function Modal({
   height,
   bodyClassName,
 }: ModalProps) {
+  useEffect(() => trackOpenModal(), []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();

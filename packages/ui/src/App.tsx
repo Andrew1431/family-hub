@@ -9,7 +9,7 @@ import { SettingsModal } from "./components/SettingsModal";
 import { HubSettings } from "./components/HubSettings";
 import { OverlayHost } from "./components/OverlayHost";
 import { ThemeCycler } from "./components/ThemeCycler";
-import { HotkeyProvider, IconButton, IconGear, type BackdropSampler } from "@hub/components";
+import { HotkeyProvider, IconButton, IconGear, isModalOpen, type BackdropSampler } from "@hub/components";
 import { useTheme } from "./lib/useTheme";
 
 export default function App() {
@@ -48,7 +48,7 @@ export default function App() {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el?.isContentEditable) return;
-      if (chatOpen || settingsOpen) return;
+      if (chatOpen || settingsOpen || isModalOpen()) return;
       const idx = e.key === "0" ? 9 : Number(e.key) - 1;
       const target = layout.dashboards[idx];
       if (target) {
@@ -65,7 +65,7 @@ export default function App() {
   useEffect(() => {
     if (!showAssistant) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || chatOpen) return;
+      if (e.code !== "Space" || chatOpen || isModalOpen()) return;
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el?.isContentEditable) return;

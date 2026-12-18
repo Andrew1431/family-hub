@@ -42,6 +42,12 @@ export async function startServer(opts: ServerOptions = {}): Promise<void> {
   const app = Fastify({ logger: false });
   await app.register(websocket);
 
+  // Image uploads (e.g. a recipe photo sent from a phone) reach module routes
+  // as raw bytes in `body`. Everything else stays JSON at Fastify's 1 MB default.
+  app.addContentTypeParser(/^image\//, { parseAs: "buffer", bodyLimit: 12 * 1024 * 1024 }, (_req, body, done) =>
+    done(null, body),
+  );
+
   // Real-time channel: clients receive every published event; inbound
   // messages are dispatched to server-side subscribers.
   app.get("/ws", { websocket: true }, (socket) => {
