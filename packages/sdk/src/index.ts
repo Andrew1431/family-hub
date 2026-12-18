@@ -2,6 +2,7 @@ export type { JSONSchema } from "./json-schema.js";
 export type {
   Capability,
   CapabilityAnnotations,
+  CapabilityAction,
   CapabilityRegistry,
   ContextProvider,
   ContextContribution,

@@ -5,5 +5,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["manifest.ts", "backend.ts"]
+  "include": ["manifest.ts", "backend.ts", "chats.ts"]
 }

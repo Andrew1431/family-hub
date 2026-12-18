@@ -30,7 +30,7 @@ export function openDb(path: string): Db {
 export function migrate(db: Db): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS kv (
-      scope TEXT NOT NULL,      -- 'config' | 'secret'
+      scope TEXT NOT NULL,      -- 'config' | 'secret' | 'data'
       ns    TEXT NOT NULL,      -- module name
       key   TEXT NOT NULL,
       value TEXT NOT NULL,      -- JSON-encoded

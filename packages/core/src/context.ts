@@ -3,7 +3,7 @@ import type { Db } from "./db.js";
 import type { GlobalCapabilityRegistry } from "./registry.js";
 import type { GlobalEventBus } from "./bus.js";
 import { makeLogger } from "./logger.js";
-import { makeConfigStore, makeSecretStore } from "./stores.js";
+import { makeConfigStore, makeDataStore, makeSecretStore } from "./stores.js";
 
 export interface ContextDeps {
   db: Db;
@@ -27,6 +27,7 @@ export function buildContext(name: string, deps: ContextDeps): ModuleContext {
     log: makeLogger(name),
     config: makeConfigStore(deps.db, name, deps.configDefaults),
     secrets: makeSecretStore(deps.db, name, deps.secretEnv),
+    store: makeDataStore(deps.db, name),
     bus: deps.bus.facadeFor(name),
     capabilities: deps.registry.facadeFor(name, () => ref.current!),
     route: deps.route,

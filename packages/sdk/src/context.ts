@@ -14,6 +14,8 @@ export interface ModuleContext {
   readonly config: KVStore;
   /** Per-module secret store (API keys, OAuth tokens) — never sent to the UI. */
   readonly secrets: KVStore;
+  /** Per-module private data (history, caches) — persisted, never exposed via `/config`. */
+  readonly store: KVStore;
   /** Real-time pub/sub bridged to the frontend over WebSocket. */
   readonly bus: EventBus;
   /** Shared capability registry — register tools here to expose them to the AI. */

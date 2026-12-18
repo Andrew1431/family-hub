@@ -36,6 +36,28 @@ export interface CapabilityAnnotations {
 }
 
 /**
+ * A follow-up the family can trigger with one tap. A capability offers actions
+ * by returning an object with a `uiActions: CapabilityAction[]` field; the
+ * assistant strips that field from what the model sees and renders each action
+ * as a button under its reply. Tapping it invokes `capability` with `input`
+ * exactly as offered — so a read-only "draft" tool can hand the family a
+ * one-tap way to commit (e.g. "Add to Saved Recipes") without the model doing
+ * it unasked. Any module can use this; the assistant knows nothing about it.
+ */
+export interface CapabilityAction {
+  /** Button text, e.g. "Add to Saved Recipes". */
+  label: string;
+  /** What the button acts on, shown beside it (e.g. the recipe's name). */
+  detail?: string;
+  /** Replaces the label once the action has run, e.g. "Saved to recipes". */
+  doneLabel?: string;
+  /** Name of the capability to invoke when tapped. */
+  capability: string;
+  /** Input passed to that capability. */
+  input: Record<string, unknown>;
+}
+
+/**
  * Ambient context: a module can register a provider whose text is injected into
  * the assistant's system prompt on every chat. Use it for small, always-useful
  * facts the model should know without spending a tool call — e.g. which to-do

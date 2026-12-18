@@ -82,7 +82,7 @@ frontend. The loader (`packages/core/src/loader.ts`) discovers them at boot.
   `secretEnv?` (secret-key → shared env-var alias).
 - **backend.ts**: `export default defineBackend((ctx) => { … })`. Runs once at mount. Register
   routes (`ctx.route`), capabilities (`ctx.capabilities.register`), bus subscriptions. Mounted
-  under `/api/m/<name>`. `ctx` gives `{ name, log, config, secrets, bus, capabilities, route }`.
+  under `/api/m/<name>`. `ctx` gives `{ name, log, config, secrets, store, bus, capabilities, route }`.
 - **frontend.tsx**: `export default defineModule({ manifest, Panel, Settings? })`. `Panel` is the
   card body (the grid provides the frosted shell unless `surface:"bare"`). `Settings?` (optional)
   is a custom settings component — the shell renders a **cog** on the card (visible only on
@@ -104,14 +104,29 @@ capability instantly extends what the AI can do** — the assistant has zero mod
 Its system prompt is built dynamically from the live tool list (no hardcoded feature names).
 
 - Assistant backend: `modules/assistant/backend.ts` — Claude proxy with a manual tool-use loop.
-  Default model `claude-sonnet-4-6`, effort `low` (cheap; both overridable via `ctx.config`).
+  Model + effort come from `ctx.config` (`model`, `effort`; code default `claude-haiku-4-5` / `low`).
+  `GET /api/m/assistant/models` lists what the key can use (live Models API, cached 1h) for the
+  chat window's model picker; per-model request shaping (effort levels, thinking off) is read from
+  those capabilities, never hard-coded.
   API key via `ANTHROPIC_API_KEY`. **API billing only** — consumer Pro/Max can't power it (ToS).
+- **Chats are persisted server-side** (`modules/assistant/chats.ts`, in `ctx.store`): `POST /chat`
+  takes `{ chatId?, message }` and owns the transcript; `GET /chats`, `GET|DELETE /chats/:id` feed
+  the sidebar. The model can recall history itself via the `assistant_search_chats` /
+  `assistant_read_chat` capabilities plus a recent-chats index in its system prompt.
+- **Action buttons** (`CapabilityAction` in `sdk/src/capabilities.ts`): a capability may return
+  `uiActions: [{ label, detail?, doneLabel?, capability, input }]`. The assistant strips them from
+  what the model sees, stores them on the reply, and the chat renders each as a button that runs
+  `capability(input)` once via `POST /chats/:id/actions/:actionId`. Generic — e.g. recipes'
+  read-only `recipes_offer_save` offers "Add to Saved Recipes" → `recipes_add`. Text the model
+  writes alongside a tool call is kept as the reply when it adds nothing afterwards.
 - Roadmap: P1 in-process tool-use (now) → P2 expose registry as an MCP server → P3 consume
   external MCP servers declared by modules.
 
 ## Config vs Secrets
 
-Two separate stores, both in `packages/core/src/stores.ts`:
+Two separate stores, both in `packages/core/src/stores.ts` (plus `ctx.store`: private per-module
+data such as chat history — same sqlite `kv` table, scope `data`, no file defaults, and never
+exposed by the generic `/config` endpoint):
 
 - **Config** (`ctx.config`, non-secret): resolution = **DB override → file defaults**. Defaults come
   from merging `config.template.json` (committed) + `config.local.json` (gitignored). Writes go to

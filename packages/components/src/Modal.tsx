@@ -10,6 +10,10 @@ export interface ModalProps {
   icon?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  /** Optional controls in the header, left of the close button (e.g. a picker). */
+  actions?: ReactNode;
+  /** Optional left-hand column beside the body (e.g. the chat list). Scrolls on its own; hidden on narrow screens. */
+  aside?: ReactNode;
   /** Optional pinned footer (action row) below the scrolling body. */
   footer?: ReactNode;
   /** CSS width of the dialog. Default `min(560px, 96vw)`. */
@@ -35,6 +39,8 @@ export function Modal({
   onClose,
   children,
   footer,
+  actions,
+  aside,
   width = "min(560px, 96vw)",
   align = "center",
   height,
@@ -71,6 +77,7 @@ export function Modal({
               <div className="panel-label normal-case tracking-normal">{subtitle}</div>
             )}
           </div>
+          {actions}
           <button
             type="button"
             onClick={onClose}
@@ -82,11 +89,20 @@ export function Modal({
           </button>
         </div>
 
-        <ScrollView className={`flex-1 p-4 ${bodyClassName ?? ""}`}>{children}</ScrollView>
+        <div className="flex min-h-0 flex-1">
+          {aside && (
+            <ScrollView className="hidden w-[clamp(220px,24%,300px)] shrink-0 border-r border-base-content/10 bg-base-content/[0.03] p-3 md:block">
+              {aside}
+            </ScrollView>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <ScrollView className={`flex-1 p-4 ${bodyClassName ?? ""}`}>{children}</ScrollView>
 
-        {footer && (
-          <div className="shrink-0 border-t border-base-content/10 p-3">{footer}</div>
-        )}
+            {footer && (
+              <div className="shrink-0 border-t border-base-content/10 p-3">{footer}</div>
+            )}
+          </div>
+        </div>
       </div>
 
       <style>{`

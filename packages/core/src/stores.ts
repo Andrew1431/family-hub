@@ -101,3 +101,25 @@ export function makeSecretStore(
     },
   };
 }
+
+/**
+ * Per-module private data (chat history, caches, …). Unlike config it has no
+ * file defaults and is never exposed by the generic `/config` endpoint — only
+ * the owning module's own routes can surface it.
+ */
+export function makeDataStore(db: Db, ns: string): KVStore {
+  return {
+    async get<T>(key: string): Promise<T | undefined> {
+      return kvGet(db, "data", ns, key) as T | undefined;
+    },
+    async set<T>(key: string, value: T): Promise<void> {
+      kvSet(db, "data", ns, key, value);
+    },
+    async delete(key: string): Promise<void> {
+      db.run("DELETE FROM kv WHERE scope = ? AND ns = ? AND key = ?", "data", ns, key);
+    },
+    async all<T>(): Promise<Record<string, T>> {
+      return kvAll(db, "data", ns) as Record<string, T>;
+    },
+  };
+}
